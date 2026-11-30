@@ -1,0 +1,17 @@
+# Données du jeu (protégées) : jamais dans le dépôt
+sauvegardes/
+images_fr/
+font.par
+eboot_textes.json
+eboot_uniques.json
+eboot_fr.json
+textes_en.json
+traduction.json
+# Outils / fichiers de travail
+libs/
+__pycache__/
+travail_police/
+lots/
+a_traduire_moi_meme*.json
+A_TRADUIRE_MOI_MEME.md
+*.zip
