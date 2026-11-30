@@ -13,6 +13,8 @@ traduction anglaise, pour le portage PC *Yakuza-Kenzan-Recomp* (testé sur Steam
 Environ 99,8 % des phrases sont traduites. Une petite partie des dialogues reste volontairement en
 anglais (voir `JOURNAL.md`).
 
+<a href='https://postimg.cc/SY2Vmy2h' target='_blank'><img src='https://i.postimg.cc/SY2Vmy2h/Whats-App-Image-2026-11-30-at-21-17-03.jpg' border='0' alt='Whats-App-Image-2026-11-30-at-21-17-03'></a>
+
 ## Ce que contient ce dépôt
 Les **outils** (Python 3, sans dépendance hors Pillow pour les images) et le **dictionnaire de
 traduction** `fr_dict.json` ({anglais: français}). Aucune donnée du jeu n'est incluse : le mod se
