@@ -1,5 +1,7 @@
 # Ryu ga Gotoku Kenzan! — patch de traduction française (non officiel)
 
+lien : https://transfert.free.fr/CwSPUFk
+
 Traduction française de fan de **Ryu ga Gotoku Kenzan!** (PS3, 2008), réalisée à partir du patch de
 traduction anglaise, pour le portage PC *Yakuza-Kenzan-Recomp* (testé sur Steam Deck).
 
