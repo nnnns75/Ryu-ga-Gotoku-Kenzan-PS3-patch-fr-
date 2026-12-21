@@ -103,3 +103,26 @@
 - 1 327 entrées ajoutées à textes_en.json (sauvegarde textes_en_avant_J.json), 977 phrases uniques, traduites
   (lots/lot_J_*.json) sauf contenu Hinagiku. « Heat Action » → « action Heat » (demande utilisateur).
 - Build : 48 823 textes, controle 0 erreur.
+
+## Session 19/12/2026 — mots non traduits dans les cinématiques
+- Cause : `strfile.is_english` prend un mot seul + « . » / « ... » (« Yes. », « Musashi... ») pour un nom de fichier ;
+  ces sous-titres n'étaient jamais extraits (205 cases dans les cinématiques).
+- Correction : `fr.auth_cells` lit les cases par leur structure ([u32 LE début, fin, 8 o nuls] + 256 o) ;
+  `controle.py` échoue désormais si une case anglaise n'est pas traduite. Les cases japonaises (piste d'origine) sont ignorées.
+- `fr_auth.json` {id: fr} : réplique propre à une scène (tu/vous), prioritaire sur `fr_dict.json`.
+- textes_en.json : ajout des seuls nouveaux id (sauvegarde sauvegardes/textes_en_avant_cases_auth.json), remis en lecture seule.
+- Build : controle 0 erreur. Pas de test en jeu.
+- Reste à voir : `lot.py verifier` signale 110 anciennes entrées (hors cinématiques) avec des caractères réservés (~ = @…)
+  qui s'affichent comme des accents.
+- Suite : les entrées avec « = » et « @ » étaient des faux positifs (octets binaires, codes d'objets), identiques à
+  l'anglais, sans effet à l'écran. 61 retirées du dictionnaire et exclues par `lot.junk` ; contenu du mod inchangé.
+  Les « ~ » (vraies répliques restées en anglais, affichent « ç ») ne sont pas corrigés.
+- « Plus aucune réplique en anglais » : 44 mots seuls hors cinématiques extraits (`is_english` accepte « Goodbye. », « Hmm... »),
+  nanbanjin (uid00c000b6/b8) traduit avec accent étranger, versions courtes ajoutées.
+- Hinagiku (15 ans) : répliques de séduction/romance NON traduites, remplacées par « ... » (balises conservées),
+  liste : lots/lot_points_hinagiku.json ; retour possible avec sauvegardes/fr_dict_avant_points.json.
+  Reste en anglais : 4 lignes « dummy » de développement et Yes/No/On/Off système (EBOOT, pas de place).
+- Archive du mod refaite : /home/deck/patch-fr-kenzan.zip (seule copie). Ménage à la demande de l'utilisateur :
+  anciens mods de test, lots/ intermédiaires et vieilles sauvegardes supprimés (les fichiers cités plus haut
+  n'existent plus, sauf sauvegardes/eboot, non_traduit_*.json et fr_dict_avant_points.json).
+  Kenzan_Patch_FR_PS3 et _xdelta (30/11) : périmés, supprimés (demande utilisateur).

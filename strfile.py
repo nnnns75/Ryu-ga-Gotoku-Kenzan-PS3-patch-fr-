@@ -35,6 +35,7 @@ def is_english(s):
     try: t = s.decode('ascii')
     except UnicodeDecodeError: return False
     if not re.search(r'[A-Za-z]{2}', t): return False
+    if ' ' not in t and re.fullmatch(r'[A-Z][a-z]+(?:-[A-Za-z]+)*\.+', t): return True   # « Goodbye. », « Hmm... »
     if ' ' not in t and re.fullmatch(r'[A-Za-z0-9_.\-/]+', t): return False   # identifiants, noms de fichiers
     return True
 

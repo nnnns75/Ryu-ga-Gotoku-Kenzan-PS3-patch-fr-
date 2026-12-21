@@ -33,7 +33,10 @@ TAG = re.compile(r'<[^<>\n]{1,60}>|%[0-9]*[ds]|\{\d+\}|\^')
 
 def junk(s):
     """faux positifs à ne jamais traduire"""
+    if s in ('I...', 'I?', "I'm^"): return False
     if s in ('Yes', 'No', 'YES', 'NO', 'Off', 'On', 'Buy', 'Pay', 'Use', 'Go', 'Cat', 'Dig', 'Eel', 'P.S.'): return False
+    # octets binaires et codes d'objets pris pour du texte (« BY=q », « @vff », « @WEBAS0530 »)
+    if re.fullmatch(r'(?:[A-Z?][A-Za-z]|#[a-z]A7)\n?=q?@?|@[A-Za-z0-9&$]{3}|\?fo@|@WE[A-Z]{3}\d{4}', s): return True
     if '/bin/' in s or s.endswith('.ahx') or s.startswith('<pic>') or '\\' in s: return True
     letters = re.sub(r'<[^>]*>|\{\d+\}|%[0-9]*[ds]', '', s)
     return not re.search(r'[A-Za-z]{2}', letters) or re.fullmatch(r'[A-Za-z]{1,3}[@`|<*\x00-\x1f ]*', s) is not None
@@ -166,8 +169,11 @@ def cmd_courts():
 def cmd_appliquer():
     d = load(DICT, {}); c = load(COURT, {})
     out, skipped = [], collections.Counter()
+    ov = load(os.path.join(HERE, 'fr_auth.json'), {})      # {id: fr} : réplique propre à une scène
     for e in entries():
         en = e['en']
+        if e['id'] in ov:
+            out.append(dict(e, fr=ov[e['id']])); continue
         if en not in d or junk(en): continue
         fr = d[en]
         if 'max' in e and len(enc(fr)) > e['max']:

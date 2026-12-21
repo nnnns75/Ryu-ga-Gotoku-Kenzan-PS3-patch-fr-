@@ -90,6 +90,28 @@ def targets():
             if os.path.isfile(os.path.join(TR, f)): out.append(f)
     return out
 
+# ---------------------------------------------------------------- cases de sous-titres (Auth.bin)
+CELL = re.compile(rb'(?:[\x20-\x7e\n\t]|[\x81-\x9f\xe0-\xfc][\x40-\xfc]|[\xa1-\xdf])+')
+KANA = re.compile(r'<J:(?:82|83|8[89a-f]|9|e)[0-9a-f]+>')   # hiragana, katakana, kanji
+
+def auth_cells(d):
+    """[(position, octets)] : case de 256 o précédée de [u32 LE début, u32 LE fin, 8 o nuls]"""
+    out = []
+    for s in range(16, len(d) - 255, 4):
+        if d[s - 8:s] != b'\0' * 8 or not d[s]: continue
+        a, b = struct.unpack_from('<II', d, s - 16)
+        if not a < b < 200000: continue
+        t = d[s:s + 256].split(b'\0', 1)[0]
+        if d[s + len(t):s + 256].strip(b'\0') or not CELL.fullmatch(t): continue
+        out.append((s, t))
+    return out
+
+def english_cell(t):
+    """sous-titre de la piste anglaise (la piste japonaise et les cartons <pic> sont exclus)"""
+    x = dec(t)
+    return (not KANA.search(x) and not x.startswith('<pic>') and '/bin/' not in x
+            and re.search('[A-Za-z]', JRE.sub('', x)) is not None)
+
 # ---------------------------------------------------------------- un fichier « feuille »
 def kind_of(inner, d):
     if inner.endswith('.msg'): return 'msg'
@@ -116,10 +138,12 @@ def leaf_extract(inner, d):
                 if is_english(s) or (ascii_text(s) and ' ' in dec(s).strip() and re.search(rb'[a-z]', s)):
                     items.append(('tbl:%d:%d' % (c, j), dec(s), None))
     elif k == 'auth':
-        for s, e in find_strings(d):
-            if is_english(d[s:e]):
-                free = next((i for i in range(e, min(len(d), s + 256)) if d[i]), min(len(d), s + 256))
-                items.append(('auth:%d' % s, dec(d[s:e]), free - s - 1))
+        found = {s: e for s, e in find_strings(d) if is_english(d[s:e])}
+        # is_english écarte les mots seuls (« Yes. », « Musashi... ») : les cases les rattrapent
+        found.update({s: s + len(t) for s, t in auth_cells(d) if english_cell(t)})
+        for s, e in sorted(found.items()):
+            free = next((i for i in range(e, min(len(d), s + 256)) if d[i]), min(len(d), s + 256))
+            items.append(('auth:%d' % s, dec(d[s:e]), free - s - 1))
     elif k == 'str':
         st = find_strings(d)
         ptrs = find_pointers(d, st)

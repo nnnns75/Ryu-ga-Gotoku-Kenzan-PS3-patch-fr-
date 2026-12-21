@@ -75,6 +75,20 @@ def main(trfile):
                     got = want if want in d else b''
                 if got == want: ok += 1
                 else: err('%s : attendu %r, trouvé %r' % (e['id'], want[:40], got[:40]))
+    # sous-titres : aucune case anglaise du jeu ne doit manquer dans la traduction
+    done = {e['id'] for e in entries if e.get('fr')}
+    def walk(data, rel, pre):
+        if data[:4] == b'PARC':
+            p = Par(data)
+            for k in range(p.nfile):
+                if p.paths[k].lower().endswith(('.dds', '.gmd', '.cmt', '.hkx', '.pib', '.gmt')): continue
+                walk(p.read(k), rel, pre + [p.paths[k]])
+        elif data[:4] == b'AUTH':
+            for s, t in fr.auth_cells(data):
+                i = '%s|%s|auth:%d' % (rel, '/'.join(pre), s)
+                if fr.english_cell(t) and i not in done: err('sous-titre non traduit %s : %r' % (i, t))
+    for rel in fr.targets():
+        if rel.startswith('bin/auth'): walk(open(os.path.join(fr.TR, rel), 'rb').read(), rel, [])
     print('%d traductions vérifiées dans le mod, %d erreurs' % (ok, bad))
     return bad
 
