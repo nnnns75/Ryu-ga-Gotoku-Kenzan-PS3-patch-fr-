@@ -16,6 +16,12 @@ anglais (voir `JOURNAL.md`).
 
 <a href='https://postimg.cc/SY2Vmy2h' target='_blank'><img src='https://i.postimg.cc/SY2Vmy2h/Whats-App-Image-2026-11-30-at-21-17-03.jpg' border='0' alt='Whats-App-Image-2026-11-30-at-21-17-03'></a>
 
+## Captures en jeu
+| | |
+|---|---|
+| ![Sous-titre « Oui... ? »](captures/1_dialogue_oui.jpg) | ![Sous-titre « Y a plus nulle part où fuir... »](captures/2_pont.jpg) |
+| ![Sous-titre « On y est presque. Tiens bon encore un peu... »](captures/3_on_y_est_presque.jpg) | ![Noms des armes en combat](captures/4_combat_armes.jpg) |
+
 ## Ce que contient ce dépôt
 Les **outils** (Python 3, sans dépendance hors Pillow pour les images) et le **dictionnaire de
 traduction** `fr_dict.json` ({anglais: français}). Aucune donnée du jeu n'est incluse : le mod se
